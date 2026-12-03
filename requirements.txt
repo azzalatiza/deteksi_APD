@@ -1,0 +1,15 @@
+# ==============================================================================
+# DEPENDENSI PROYEK DETEKSI APD (YOLOv11)
+# ==============================================================================
+
+# Framework YOLO & Computer Vision
+ultralytics>=8.1.0
+opencv-python>=4.8.0
+numpy>=1.23.0
+pillow>=10.0.0
+
+# Web API (FastAPI & Server ASGI)
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+

@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helmet & Vest AI - Sistem Keselamatan K3 Terpadu</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 3px;
+    }
+    .dropzone-active {
+      border-color: #f59e0b !important;
+      background-color: rgba(245, 158, 11, 0.08) !important;
+    }
+    .pulse-glow-green {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+    }
+    .pulse-glow-red {
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+    }
+    .pulse-glow-yellow {
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- ========================================================================= -->
+  <!-- NAVBAR -->
+  <!-- ========================================================================= -->
+  <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-black text-xl">
+          🛡️
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center gap-2">
+            APD Vision AI
+            <span class="text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-full font-medium">YOLO11</span>
+          </h1>
+          <p class="text-[11px] text-slate-400">Sistem Deteksi Helm & Rompi Keselamatan K3</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <div class="hidden md:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/60 px-3 py-1.5 rounded-full text-xs">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-slate-300 font-medium">Model: <code class="text-amber-400">best.pt</code> (35 Epochs)</span>
+        </div>
+
+        <a href="/docs" target="_blank" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-medium">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          API Docs
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- MAIN CONTENT -->
+  <!-- ========================================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- TAB NAVIGATION -->
+    <div class="flex border-b border-slate-800 mb-6 space-x-1 sm:space-x-3 overflow-x-auto custom-scrollbar">
+      <button onclick="switchTab('tab-webcam')" id="btn-tab-webcam" class="px-4 py-3 font-semibold text-sm border-b-2 border-amber-500 text-amber-400 flex items-center gap-2 transition-all flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        Live Webcam
+      </button>
+
+      <button onclick="switchTab('tab-image')" id="btn-tab-image" class="px-4 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+        Analisis Foto
+      </button>
+
+      <button onclick="switchTab('tab-video')" id="btn-tab-video" class="px-4 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2 transition-all flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+        </svg>
+        Analisis Video
+      </button>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: LIVE WEBCAM (KONTROL LANGSUNG DARI BROWSER) -->
+    <!-- ======================================================================= -->
+    <div id="tab-webcam" class="space-y-6">
+      
+      <!-- KONTROL ATAS WEBCAM -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Tombol Aksi -->
+        <div class="flex items-center gap-3">
+          <!-- Tombol Mulai Kamera -->
+          <button id="btn-start-camera" onclick="startWebcam()" 
+                  class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            Buka Webcam
+          </button>
+
+          <!-- Tombol Hentikan Kamera -->
+          <button id="btn-stop-camera" onclick="stopWebcam()" disabled
+                  class="hidden px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition-all shadow-lg shadow-rose-500/20 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+            </svg>
+            Hentikan Kamera
+          </button>
+
+          <!-- Tombol Ambil Snapshot -->
+          <button id="btn-snapshot" onclick="takeWebcamSnapshot()" disabled
+                  class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 font-semibold text-sm transition-all flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Ambil Snapshot
+          </button>
+        </div>
+
+        <!-- Slider Confidence & Indikator FPS -->
+        <div class="flex items-center gap-4 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-slate-400 font-medium">Sensitivitas:</span>
+            <input type="range" id="webcam-conf-slider" min="0.10" max="0.90" step="0.05" value="0.35"
+                   class="w-24 sm:w-32 h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
+            <span id="webcam-conf-val" class="font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded">35%</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 font-mono">
+            <span class="text-slate-400">FPS:</span>
+            <span id="webcam-fps" class="text-emerald-400 font-bold">0.0</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- GRID WEBCAM & STATUS K3 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- VIEWPORT WEBCAM & CANVAS DETEKSI (8 Kolom) -->
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Live Feed Kamera
+            </span>
+            <span id="camera-status-text" class="text-slate-400">Kamera Siap</span>
+          </div>
+
+          <!-- CONTAINER VIDEO & CANVAS -->
+          <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+            
+            <!-- Placeholder saat kamera belum menyala -->
+            <div id="webcam-placeholder" class="text-center p-8 text-slate-500 space-y-3">
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-semibold text-slate-300">Webcam Belum Aktif</p>
+                <p class="text-xs text-slate-500 mt-1">Klik tombol <b>"Buka Webcam"</b> di atas untuk memulai deteksi langsung</p>
+              </div>
+            </div>
+
+            <!-- Elemen Video Kamera Asli -->
+            <video id="webcam-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-contain"></video>
+
+            <!-- Elemen Canvas Tempat Menggambar Bounding Box AI -->
+            <canvas id="webcam-canvas" class="hidden absolute inset-0 w-full h-full object-contain pointer-events-none"></canvas>
+          </div>
+
+          <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+            <span>💡 <b>Tips:</b> Berdirilah pada jarak 1 – 2.5 meter agar tubuh & rompi terlihat jelas oleh model.</span>
+            <span class="font-mono text-slate-400">Direct Browser Capture</span>
+          </div>
+        </div>
+
+        <!-- PANEL STATUS EVALUASI K3 & STATISTIK (4 Kolom) -->
+        <div class="lg:col-span-4 space-y-4">
+          
+          <!-- BANNER K3 REALTIME -->
+          <div id="webcam-status-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 transition-all duration-300">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+              <span>Status Kepatuhan K3</span>
+              <span id="webcam-badge" class="px-2 py-0.5 rounded font-mono text-[10px] bg-slate-800 text-slate-400 font-bold">STANDBY</span>
+            </div>
+            
+            <div class="flex items-start gap-3 pt-1">
+              <div id="webcam-status-icon" class="w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-2xl font-bold flex-shrink-0">
+                🛡️
+              </div>
+              <div>
+                <h3 id="webcam-status-title" class="text-sm font-bold text-white">Menunggu Kamera...</h3>
+                <p id="webcam-status-desc" class="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Buka webcam untuk memulai pemantauan keselamatan kerja otomatis.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTU JUMLAH OBJEK -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Objek APD Terdeteksi</h4>
+            
+            <div class="space-y-2.5">
+              <!-- Helm -->
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-amber-500/20">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full bg-amber-400 shadow shadow-amber-400/50"></span>
+                  <span class="text-xs font-semibold text-slate-200">Helm Safety (Hardhat)</span>
+                </div>
+                <span id="webcam-count-hardhat" class="text-lg font-bold font-mono text-amber-400">0</span>
+              </div>
+
+              <!-- Rompi -->
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-emerald-500/20">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full bg-emerald-400 shadow shadow-emerald-400/50"></span>
+                  <span class="text-xs font-semibold text-slate-200">Rompi Safety (Vest)</span>
+                </div>
+                <span id="webcam-count-vest" class="text-lg font-bold font-mono text-emerald-400">0</span>
+              </div>
+
+              <!-- Pekerja -->
+              <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-sky-500/20">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-3 h-3 rounded-full bg-sky-400 shadow shadow-sky-400/50"></span>
+                  <span class="text-xs font-semibold text-slate-200">Pekerja (Person)</span>
+                </div>
+                <span id="webcam-count-person" class="text-lg font-bold font-mono text-sky-400">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KARTU KETERANGAN STANDAR K3 -->
+          <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 text-xs text-slate-400 space-y-1.5">
+            <div class="font-semibold text-slate-300">Standar Keselamatan Kerja:</div>
+            <p class="leading-relaxed">Pekerja diwajibkan mengenakan **Helm Keselamatan** dan **Rompi Reflektif** sebelum memasuki zona proyek.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: DETEKSI FOTO (UPLOAD GAMBAR) -->
+    <!-- ======================================================================= -->
+    <div id="tab-image" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- KOLOM KIRI: INPUT FOTO (5 Kolom) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              Unggah Foto Pekerja
+            </h2>
+
+            <!-- DROPZONE -->
+            <div id="dropzone" onclick="document.getElementById('image-input').click()"
+                 class="border-2 border-dashed border-slate-700 hover:border-amber-500/60 bg-slate-800/40 rounded-xl p-6 text-center cursor-pointer transition-all duration-200 group">
+              <input type="file" id="image-input" accept="image/jpeg,image/png,image/webp,image/bmp" class="hidden">
+              
+              <div class="w-12 h-12 mx-auto rounded-full bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-amber-400 group-hover:scale-110 transition-all">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+              </div>
+              <p class="mt-3 text-sm font-medium text-slate-200">
+                Klik untuk upload <span class="text-slate-400 font-normal">atau seret foto ke sini</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Format: JPG, PNG, WEBP (Maks 10MB)</p>
+            </div>
+
+            <!-- NAMA FILE INFO -->
+            <div id="file-info" class="hidden p-3 bg-slate-800/60 rounded-lg flex items-center justify-between text-xs text-slate-300">
+              <span id="file-name" class="truncate font-mono">filename.jpg</span>
+              <span id="file-size" class="text-slate-400 ml-2 flex-shrink-0">0 KB</span>
+            </div>
+
+            <!-- SLIDER CONFIDENCE -->
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+              <div class="flex justify-between items-center text-xs">
+                <label for="conf-slider" class="text-slate-300 font-medium">Batas Sensitivitas (Confidence)</label>
+                <span id="conf-val" class="font-mono text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded">35%</span>
+              </div>
+              <input type="range" id="conf-slider" min="0.10" max="0.95" step="0.05" value="0.35" 
+                     class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-amber-500">
+            </div>
+
+            <!-- TOMBOL DETEKSI -->
+            <button id="btn-detect" onclick="runDetection()" disabled
+                    class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2">
+              <span id="btn-text">Jalankan Deteksi Foto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: HASIL FOTO (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-4">
+          
+          <!-- BANNER K3 FOTO -->
+          <div id="status-banner" class="hidden p-4 rounded-xl border flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div id="status-icon" class="w-9 h-9 rounded-lg flex items-center justify-center font-bold text-lg"></div>
+              <div>
+                <h4 id="status-title" class="text-sm font-bold"></h4>
+                <p id="status-desc" class="text-xs mt-0.5"></p>
+              </div>
+            </div>
+            <span id="status-count-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold"></span>
+          </div>
+
+          <!-- PREVIEW DISPLAY -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Hasil Visualisasi</h3>
+              
+              <div id="view-mode-buttons" class="hidden flex items-center bg-slate-800 p-0.5 rounded-lg text-xs">
+                <button onclick="toggleView('annotated')" id="btn-view-annotated" class="px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-medium">Anotasi Box</button>
+                <button onclick="toggleView('original')" id="btn-view-original" class="px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium">Foto Asli</button>
+              </div>
+            </div>
+
+            <div class="relative min-h-[320px] max-h-[480px] bg-slate-950 rounded-xl flex items-center justify-center overflow-hidden border border-slate-800">
+              <div id="placeholder-view" class="text-center p-8 text-slate-500">
+                <p class="text-sm font-medium">Belum ada foto yang dianalisis</p>
+                <p class="text-xs text-slate-600 mt-1">Pilih foto di sisi kiri dan klik "Jalankan Deteksi Foto"</p>
+              </div>
+
+              <div id="loading-view" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center z-10 text-center">
+                <div class="w-10 h-10 border-4 border-amber-500/20 border-t-amber-500 rounded-full animate-spin"></div>
+                <p class="mt-3 text-xs font-semibold text-slate-200">Menganalisis Helm & Rompi...</p>
+              </div>
+
+              <img id="img-annotated" src="" alt="Hasil Anotasi" class="hidden max-h-[480px] w-auto object-contain mx-auto">
+              <img id="img-original" src="" alt="Foto Asli" class="hidden max-h-[480px] w-auto object-contain mx-auto">
+            </div>
+
+            <div id="download-container" class="hidden flex justify-end pt-1">
+              <a id="btn-download" href="#" download="hasil_deteksi_apd.jpg" 
+                 class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-lg font-medium transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Unduh Hasil Foto
+              </a>
+            </div>
+          </div>
+
+          <!-- RINCIAN OBJEK (ACCORDION / BERSIH) -->
+          <div id="results-table-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300 uppercase tracking-wider">Rincian Deteksi</span>
+              <span id="total-badge" class="bg-slate-800 text-slate-300 px-2.5 py-1 rounded-full font-mono">Total: 0</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 font-medium">Helm</div>
+                <div id="stat-hardhat" class="text-lg font-bold text-amber-400 mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 font-medium">Rompi</div>
+                <div id="stat-vest" class="text-lg font-bold text-emerald-400 mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                <div class="text-[10px] text-slate-400 font-medium">Pekerja</div>
+                <div id="stat-person" class="text-lg font-bold text-sky-400 mt-0.5">0</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================================= -->
+    <!-- TAB 3: DETEKSI VIDEO (UPLOAD FILE REKAMAN) -->
+    <!-- ======================================================================= -->
+    <div id="tab-video" class="hidden space-y-6">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- KOLOM INPUT VIDEO (5 Kolom) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Unggah Rekaman Video (MP4 / AVI)
+            </h2>
+
+            <div id="video-dropzone" onclick="document.getElementById('video-input').click()"
+                 class="border-2 border-dashed border-slate-700 hover:border-emerald-500/60 bg-slate-800/40 rounded-xl p-6 text-center cursor-pointer transition-all duration-200 group">
+              <input type="file" id="video-input" accept="video/mp4,video/avi,video/quicktime,video/webm" class="hidden">
+              
+              <div class="w-12 h-12 mx-auto rounded-full bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-emerald-400 group-hover:scale-110 transition-all">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <p class="mt-3 text-sm font-medium text-slate-200">
+                Pilih file video <span class="text-slate-400 font-normal">atau seret ke sini</span>
+              </p>
+              <p class="text-xs text-slate-500 mt-1">Mendukung MP4, AVI, MOV (Video CCTV)</p>
+            </div>
+
+            <div id="video-file-info" class="hidden p-3 bg-slate-800/60 rounded-lg flex items-center justify-between text-xs text-slate-300">
+              <span id="video-file-name" class="truncate font-mono">video.mp4</span>
+              <span id="video-file-size" class="text-slate-400 ml-2">0 MB</span>
+            </div>
+
+            <!-- TOMBOL PROSES VIDEO -->
+            <button id="btn-process-video" onclick="runVideoProcessing()" disabled
+                    class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+              <span id="btn-video-text">Proses Rekaman Video</span>
+            </button>
+          </div>
+
+          <!-- INFO CLI UNTUK VIDEO BESAR -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs text-slate-400 space-y-2">
+            <div class="font-semibold text-slate-200 flex items-center gap-2">
+              <span>⚡ Rekaman CCTV Berdurasi Panjang?</span>
+            </div>
+            <p>Untuk video besar (lebih dari 100 MB), jalankan skrip CLI lokal agar lebih cepat menggunakan GPU:</p>
+            <code class="block bg-slate-950 p-2.5 rounded-lg text-emerald-300 font-mono text-[11px] select-all">python test_video.py --input cctv.mp4 --output hasil.mp4</code>
+          </div>
+        </div>
+
+        <!-- KOLOM HASIL PEMUTAR VIDEO (7 Kolom) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pemutar Hasil Video Beranotasi</h3>
+
+            <div class="relative w-full aspect-video bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+              <div id="video-placeholder" class="text-center p-8 text-slate-500">
+                <p class="text-sm font-medium">Belum ada video yang diproses</p>
+                <p class="text-xs text-slate-600 mt-1">Unggah file video dan klik "Proses Rekaman Video"</p>
+              </div>
+
+              <!-- Loading Video Progress -->
+              <div id="video-loading" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center z-10 text-center p-6">
+                <div class="w-12 h-12 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+                <p class="mt-4 text-sm font-semibold text-slate-200">Sedang Merender Video dengan YOLO11...</p>
+                <p class="text-xs text-slate-400 mt-1">Mendeteksi helm dan rompi frame demi frame</p>
+              </div>
+
+              <!-- Video Player Result -->
+              <video id="processed-video" controls class="hidden w-full h-full object-contain"></video>
+            </div>
+
+            <div id="video-download-container" class="hidden flex justify-end pt-1">
+              <a id="btn-video-download" href="#" download="hasil_deteksi_video.mp4" 
+                 class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-lg font-medium transition-all flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Unduh Video Hasil Anotasi (.mp4)
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+
+  </main>
+
+  <!-- ========================================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================================= -->
+  <footer class="border-t border-slate-800/80 bg-slate-900/60 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>© 2026 APD Vision AI • Sistem Deteksi Keselamatan K3 Berbasis YOLO11</p>
+      <div class="flex items-center gap-3 text-slate-400">
+        <span>Classes: hardhat, vest, person</span>
+        <span>•</span>
+        <a href="/docs" class="hover:text-amber-400 transition-colors">API Docs</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT FRONT-END (WEBCAM LANGSUNG + FOTO + VIDEO) -->
+  <!-- ========================================================================= -->
+  <script>
+    // =========================================================================
+    // NAVIGASI TAB DASHBOARD (Webcam / Foto / Video)
+    // =========================================================================
+    function switchTab(tabId) {
+      ['tab-webcam', 'tab-image', 'tab-video'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      ['btn-tab-webcam', 'btn-tab-image', 'btn-tab-video'].forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn) {
+          btn.classList.remove('border-amber-500', 'text-amber-400');
+          btn.classList.add('border-transparent', 'text-slate-400');
+        }
+      });
+
+      const activeTab = document.getElementById(tabId);
+      if (activeTab) activeTab.classList.remove('hidden');
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('border-amber-500', 'text-amber-400');
+        activeBtn.classList.remove('border-transparent', 'text-slate-400');
+      }
+    }
+
+    // =========================================================================
+    // FITUR 1: LIVE WEBCAM (Browser kirim frame -> FastAPI deteksi -> Canvas gambar kotak)
+    // =========================================================================
+    let webcamStream = null;
+    let isWebcamRunning = false;
+    let isDetectingFrame = false; // Mencegah request menumpuk jika proses sebelumnya belum selesai
+    let webcamFrameTimer = null;
+    let lastFpsTime = performance.now();
+    let frameCounter = 0;
+
+    const videoEl = document.getElementById('webcam-video');
+    const canvasEl = document.getElementById('webcam-canvas');
+    const ctx = canvasEl.getContext('2d');
+    const webcamPlaceholder = document.getElementById('webcam-placeholder');
+    const btnStartCamera = document.getElementById('btn-start-camera');
+    const btnStopCamera = document.getElementById('btn-stop-camera');
+    const btnSnapshot = document.getElementById('btn-snapshot');
+    const cameraStatusText = document.getElementById('camera-status-text');
+    const webcamFpsEl = document.getElementById('webcam-fps');
+    const webcamConfSlider = document.getElementById('webcam-conf-slider');
+    const webcamConfVal = document.getElementById('webcam-conf-val');
+
+    // Palet warna Bounding Box per kelas APD
+    const BOX_COLORS = {
+      hardhat: { border: '#fbbf24', bg: '#f59e0b', text: '#000000', label: 'HELM' },
+      vest:    { border: '#34d399', bg: '#10b981', text: '#000000', label: 'ROMPI' },
+      person:  { border: '#38bdf8', bg: '#0284c7', text: '#ffffff', label: 'PEKERJA' },
+    };
+
+    webcamConfSlider.addEventListener('input', (e) => {
+      webcamConfVal.textContent = Math.round(parseFloat(e.target.value) * 100) + '%';
+    });
+
+    async function startWebcam() {
+      try {
+        cameraStatusText.textContent = "Menghubungkan kamera...";
+        // 1. Minta izin & buka stream webcam (640x480 agar ringan & cepat)
+        webcamStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: 'user'
+          },
+          audio: false
+        });
+
+        videoEl.srcObject = webcamStream;
+        await videoEl.play();
+
+        isWebcamRunning = true;
+        webcamPlaceholder.classList.add('hidden');
+        videoEl.classList.remove('hidden');
+        canvasEl.classList.remove('hidden');
+
+        btnStartCamera.classList.add('hidden');
+        btnStopCamera.classList.remove('hidden');
+        btnStopCamera.disabled = false;
+        btnSnapshot.disabled = false;
+        cameraStatusText.textContent = "Kamera Aktif • Menganalisis APD";
+
+        // 2. Samakan resolusi canvas overlay dengan video agar posisi kotak pas
+        videoEl.addEventListener('loadedmetadata', () => {
+          canvasEl.width = videoEl.videoWidth || 640;
+          canvasEl.height = videoEl.videoHeight || 480;
+        });
+
+        canvasEl.width = videoEl.videoWidth || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+
+        // 3. Jalankan loop deteksi ke backend
+        startDetectionLoop();
+
+      } catch (err) {
+        alert("Tidak dapat mengakses kamera: " + err.message + "\nPastikan izin kamera diberikan di browser Anda.");
+        cameraStatusText.textContent = "Izin kamera ditolak";
+      }
+    }
+
+    function stopWebcam() {
+      // Hentikan timer loop, matikan stream kamera, dan bersihkan canvas
+      isWebcamRunning = false;
+      if (webcamFrameTimer) clearTimeout(webcamFrameTimer);
+
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(track => track.stop());
+        webcamStream = null;
+      }
+
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      videoEl.classList.add('hidden');
+      canvasEl.classList.add('hidden');
+      webcamPlaceholder.classList.remove('hidden');
+
+      btnStartCamera.classList.remove('hidden');
+      btnStopCamera.classList.add('hidden');
+      btnStopCamera.disabled = true;
+      btnSnapshot.disabled = true;
+      cameraStatusText.textContent = "Kamera Nonaktif";
+      webcamFpsEl.textContent = "0.0";
+
+      updateWebcamHUD({ hardhat: 0, vest: 0, person: 0 }, "none", "Kamera dinonaktifkan");
+    }
+
+    // Loop pengiriman frame webcam ke endpoint /api/detect-frame
+    async function startDetectionLoop() {
+      if (!isWebcamRunning) return;
+
+      if (!isDetectingFrame && videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+        isDetectingFrame = true;
+
+        try {
+          // 1. Tangkap 1 frame dari <video> lalu ubah menjadi gambar JPEG (blob)
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = videoEl.videoWidth || 640;
+          offCanvas.height = videoEl.videoHeight || 480;
+          const offCtx = offCanvas.getContext('2d');
+          offCtx.drawImage(videoEl, 0, 0, offCanvas.width, offCanvas.height);
+
+          const blob = await new Promise(resolve => offCanvas.toBlob(resolve, 'image/jpeg', 0.8));
+          if (blob && isWebcamRunning) {
+            const conf = parseFloat(webcamConfSlider.value);
+            const formData = new FormData();
+            formData.append('file', blob, 'webcam_frame.jpg');
+
+            // 2. [KIRIM KE SERVER]: Kirim frame ke FastAPI untuk dideteksi best.pt & terima koordinat JSON
+            const res = await fetch(`/api/detect-frame?confidence=${conf}`, {
+              method: 'POST',
+              body: formData
+            });
+
+            if (res.ok) {
+              const data = await res.json();
+              if (isWebcamRunning && data.success) {
+                // 3. Gambar kotak deteksi di canvas & perbarui status K3 + hitung FPS
+                drawWebcamBoxes(data.boxes);
+                updateWebcamHUD(data.counts, data.status, data.status_message);
+
+                frameCounter++;
+                const now = performance.now();
+                if (now - lastFpsTime >= 1000) {
+                  webcamFpsEl.textContent = ((frameCounter * 1000) / (now - lastFpsTime)).toFixed(1);
+                  frameCounter = 0;
+                  lastFpsTime = now;
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Deteksi frame error:", e);
+        } finally {
+          isDetectingFrame = false;
+        }
+      }
+
+      // Ulangi tiap ~80ms (~12 FPS) agar ringan di CPU
+      if (isWebcamRunning) {
+        webcamFrameTimer = setTimeout(startDetectionLoop, 80);
+      }
+    }
+
+    // Gambar kotak deteksi & label di canvas overlay dari koordinat [x1, y1, x2, y2]
+    function drawWebcamBoxes(boxes) {
+      ctx.clearRect(0, 0, canvasEl.width, canvasEl.height); // Hapus kotak frame lama
+      if (!boxes || boxes.length === 0) return;
+
+      boxes.forEach(item => {
+        const [x1, y1, x2, y2] = item.box;
+        const cname = item.class_name.toLowerCase();
+        const confPct = Math.round(item.confidence * 100);
+        const style = BOX_COLORS[cname] || { border: '#ffffff', bg: '#475569', text: '#ffffff', label: item.class_name.toUpperCase() };
+
+        const w = x2 - x1;
+        const h = y2 - y1;
+
+        ctx.strokeStyle = style.border;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x1, y1, w, h);
+
+        // Label nama kelas + % keyakinan di atas kotak
+        const textStr = `${style.label} ${confPct}%`;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        const tw = ctx.measureText(textStr).width;
+        const th = 16;
+        const labelY = Math.max(0, y1 - th - 6);
+
+        ctx.fillStyle = style.bg;
+        ctx.fillRect(x1, labelY, tw + 10, th + 6);
+
+        ctx.fillStyle = style.text;
+        ctx.fillText(textStr, x1 + 5, labelY + th);
+      });
+    }
+
+    // Update Tampilan HUD K3
+    function updateWebcamHUD(counts, statusType, statusMsg) {
+      document.getElementById('webcam-count-hardhat').textContent = counts.hardhat || 0;
+      document.getElementById('webcam-count-vest').textContent = counts.vest || 0;
+      document.getElementById('webcam-count-person').textContent = counts.person || 0;
+
+      const card = document.getElementById('webcam-status-card');
+      const icon = document.getElementById('webcam-status-icon');
+      const title = document.getElementById('webcam-status-title');
+      const desc = document.getElementById('webcam-status-desc');
+      const badge = document.getElementById('webcam-badge');
+
+      card.classList.remove('pulse-glow-green', 'pulse-glow-yellow', 'pulse-glow-red');
+
+      if (statusType === 'safe') {
+        card.className = "bg-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-xl space-y-3 pulse-glow-green";
+        icon.className = "w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold flex-shrink-0";
+        icon.textContent = "✓";
+        badge.className = "px-2.5 py-0.5 rounded font-mono text-[10px] bg-emerald-500 text-slate-950 font-bold";
+        badge.textContent = "PATUH / LENGKAP";
+        title.textContent = "K3 Terpenuhi: Helm & Rompi Aktif";
+        desc.textContent = "Pekerja menggunakan seluruh alat pelindung diri standar.";
+      } else if (statusType === 'partial') {
+        card.className = "bg-slate-900 border border-amber-500/40 rounded-2xl p-5 shadow-xl space-y-3 pulse-glow-yellow";
+        icon.className = "w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl font-bold flex-shrink-0";
+        icon.textContent = "!";
+        badge.className = "px-2.5 py-0.5 rounded font-mono text-[10px] bg-amber-500 text-slate-950 font-bold";
+        badge.textContent = "BELUM LENGKAP";
+        title.textContent = statusMsg;
+        desc.textContent = "Peringatan: Salah satu perlengkapan APD belum terpasang.";
+      } else if (statusType === 'violation') {
+        card.className = "bg-slate-900 border border-rose-500/50 rounded-2xl p-5 shadow-xl space-y-3 pulse-glow-red";
+        icon.className = "w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl font-bold flex-shrink-0";
+        icon.textContent = "⚠";
+        badge.className = "px-2.5 py-0.5 rounded font-mono text-[10px] bg-rose-500 text-white font-bold";
+        badge.textContent = "PELANGGARAN K3";
+        title.textContent = "Pekerja Tanpa Helm & Rompi!";
+        desc.textContent = "Segera gunakan Helm dan Rompi sebelum memasuki area kerja.";
+      } else {
+        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3";
+        icon.className = "w-12 h-12 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center text-2xl font-bold flex-shrink-0";
+        icon.textContent = "🛡️";
+        badge.className = "px-2.5 py-0.5 rounded font-mono text-[10px] bg-slate-800 text-slate-400 font-bold";
+        badge.textContent = "STANDBY";
+        title.textContent = isWebcamRunning ? "Mencari Objek APD..." : "Kamera Siaga";
+        desc.textContent = isWebcamRunning ? "Arahkan kamera ke pekerja untuk deteksi otomatis." : "Buka webcam untuk memulai pemantauan.";
+      }
+    }
+
+    // Gabungkan layer <video> + <canvas> kotak deteksi menjadi 1 file foto JPEG
+    function takeWebcamSnapshot() {
+      if (!isWebcamRunning) return;
+
+      const snapCanvas = document.createElement('canvas');
+      snapCanvas.width = canvasEl.width;
+      snapCanvas.height = canvasEl.height;
+      const sCtx = snapCanvas.getContext('2d');
+
+      sCtx.drawImage(videoEl, 0, 0, snapCanvas.width, snapCanvas.height);
+      sCtx.drawImage(canvasEl, 0, 0, snapCanvas.width, snapCanvas.height);
+
+      const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.95);
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `snapshot_apd_${Date.now()}.jpg`;
+      a.click();
+    }
+
+
+    // =========================================================================
+    // FITUR 2: ANALISIS FOTO (Upload gambar -> panggil /predict & /predict/image)
+    // =========================================================================
+    let selectedFile = null;
+    let originalImageObjectURL = null;
+    let annotatedImageObjectURL = null;
+
+    const confSlider = document.getElementById('conf-slider');
+    const confVal = document.getElementById('conf-val');
+    confSlider.addEventListener('input', (e) => {
+      confVal.textContent = Math.round(parseFloat(e.target.value) * 100) + '%';
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    const imageInput = document.getElementById('image-input');
+    const fileInfo = document.getElementById('file-info');
+    const fileName = document.getElementById('file-name');
+    const fileSize = document.getElementById('file-size');
+    const btnDetect = document.getElementById('btn-detect');
+
+    ['dragenter', 'dragover'].forEach(name => {
+      dropzone.addEventListener(name, (e) => { e.preventDefault(); dropzone.classList.add('dropzone-active'); }, false);
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropzone.addEventListener(name, (e) => { e.preventDefault(); dropzone.classList.remove('dropzone-active'); }, false);
+    });
+    dropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    });
+    imageInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        alert('File harus berupa gambar (JPG, PNG, WEBP)!');
+        return;
+      }
+      selectedFile = file;
+      fileName.textContent = file.name;
+      fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+      fileInfo.classList.remove('hidden');
+      btnDetect.disabled = false;
+
+      if (originalImageObjectURL) URL.revokeObjectURL(originalImageObjectURL);
+      originalImageObjectURL = URL.createObjectURL(file);
+
+      const imgOrig = document.getElementById('img-original');
+      imgOrig.src = originalImageObjectURL;
+      imgOrig.classList.remove('hidden');
+      document.getElementById('img-annotated').classList.add('hidden');
+      document.getElementById('placeholder-view').classList.add('hidden');
+    }
+
+    function toggleView(mode) {
+      const imgAnnotated = document.getElementById('img-annotated');
+      const imgOriginal = document.getElementById('img-original');
+      const btnAnnotated = document.getElementById('btn-view-annotated');
+      const btnOriginal = document.getElementById('btn-view-original');
+
+      if (mode === 'annotated') {
+        imgAnnotated.classList.remove('hidden');
+        imgOriginal.classList.add('hidden');
+        btnAnnotated.className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-medium";
+        btnOriginal.className = "px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium";
+      } else {
+        imgAnnotated.classList.add('hidden');
+        imgOriginal.classList.remove('hidden');
+        btnOriginal.className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-medium";
+        btnAnnotated.className = "px-3 py-1 rounded-md text-slate-300 hover:text-white font-medium";
+      }
+    }
+
+    async function runDetection() {
+      if (!selectedFile) return;
+
+      const confidence = parseFloat(confSlider.value);
+      const loadingView = document.getElementById('loading-view');
+      const btnText = document.getElementById('btn-text');
+
+      loadingView.classList.remove('hidden');
+      btnDetect.disabled = true;
+      btnText.textContent = "Menganalisis...";
+
+      const formDataJson = new FormData();
+      formDataJson.append('file', selectedFile);
+
+      const formDataImg = new FormData();
+      formDataImg.append('file', selectedFile);
+
+      try {
+        // Panggil 2 endpoint sekaligus: /predict (data JSON) & /predict/image (gambar kotak deteksi)
+        const [resJson, resImg] = await Promise.all([
+          fetch(`/predict?confidence=${confidence}`, { method: 'POST', body: formDataJson }),
+          fetch(`/predict/image?confidence=${confidence}`, { method: 'POST', body: formDataImg })
+        ]);
+
+        if (!resJson.ok) throw new Error("Gagal memproses inferensi JSON");
+        if (!resImg.ok) throw new Error("Gagal merender gambar anotasi");
+
+        const data = await resJson.json();
+        const imgBlob = await resImg.blob();
+
+        if (annotatedImageObjectURL) URL.revokeObjectURL(annotatedImageObjectURL);
+        annotatedImageObjectURL = URL.createObjectURL(imgBlob);
+
+        const imgAnnotated = document.getElementById('img-annotated');
+        imgAnnotated.src = annotatedImageObjectURL;
+        imgAnnotated.classList.remove('hidden');
+        document.getElementById('img-original').classList.add('hidden');
+        document.getElementById('view-mode-buttons').classList.remove('hidden');
+        toggleView('annotated');
+
+        const btnDownload = document.getElementById('btn-download');
+        btnDownload.href = annotatedImageObjectURL;
+        document.getElementById('download-container').classList.remove('hidden');
+
+        renderPhotoResults(data);
+
+      } catch (err) {
+        alert("Terjadi kesalahan: " + err.message);
+      } finally {
+        loadingView.classList.add('hidden');
+        btnDetect.disabled = false;
+        btnText.textContent = "Jalankan Deteksi Foto";
+      }
+    }
+
+    function renderPhotoResults(data) {
+      const banner = document.getElementById('status-banner');
+      const icon = document.getElementById('status-icon');
+      const title = document.getElementById('status-title');
+      const desc = document.getElementById('status-desc');
+      const countBadge = document.getElementById('status-count-badge');
+
+      const detections = data.detections || [];
+      const totalCount = data.total_detections || 0;
+
+      let hardhatCount = 0;
+      let vestCount = 0;
+      let personCount = 0;
+
+      detections.forEach(item => {
+        const cname = item.class_name.toLowerCase();
+        if (cname.includes('hardhat') || cname.includes('helmet')) hardhatCount++;
+        else if (cname.includes('vest')) vestCount++;
+        else if (cname.includes('person')) personCount++;
+      });
+
+      document.getElementById('stat-hardhat').textContent = hardhatCount;
+      document.getElementById('stat-vest').textContent = vestCount;
+      document.getElementById('stat-person').textContent = personCount;
+      document.getElementById('total-badge').textContent = `Total: ${totalCount} Objek`;
+
+      banner.classList.remove('hidden');
+
+      if (hardhatCount > 0 && vestCount > 0) {
+        banner.className = "p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-300 flex items-center justify-between";
+        icon.className = "w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold";
+        icon.textContent = "✓";
+        title.textContent = "APD Lengkap: Helm & Rompi Terpakai";
+        desc.textContent = "Pekerja mematuhi seluruh protokol keselamatan K3.";
+        countBadge.className = "px-3 py-1 rounded-md text-xs font-mono font-bold bg-emerald-500 text-slate-950";
+        countBadge.textContent = "PATUH";
+      } else if (hardhatCount > 0 && vestCount === 0) {
+        banner.className = "p-4 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-300 flex items-center justify-between";
+        icon.className = "w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold";
+        icon.textContent = "!";
+        title.textContent = "Helm Terdeteksi | Rompi Belum Ada";
+        desc.textContent = "Helm keselamatan terpasang, namun rompi belum terlihat.";
+        countBadge.className = "px-3 py-1 rounded-md text-xs font-mono font-bold bg-amber-500 text-slate-950";
+        countBadge.textContent = "HELM ADA";
+      } else if (vestCount > 0 && hardhatCount === 0) {
+        banner.className = "p-4 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-300 flex items-center justify-between";
+        icon.className = "w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold";
+        icon.textContent = "!";
+        title.textContent = "Rompi Terdeteksi | Helm Belum Ada";
+        desc.textContent = "Rompi terpakai, namun helm belum terlihat.";
+        countBadge.className = "px-3 py-1 rounded-md text-xs font-mono font-bold bg-amber-500 text-slate-950";
+        countBadge.textContent = "ROMPI ADA";
+      } else if (personCount > 0) {
+        banner.className = "p-4 rounded-xl border bg-rose-500/10 border-rose-500/30 text-rose-300 flex items-center justify-between";
+        icon.className = "w-9 h-9 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold";
+        icon.textContent = "⚠";
+        title.textContent = "Peringatan: Pekerja Tanpa Helm & Rompi!";
+        desc.textContent = "Ditemukan orang di area tanpa perlengkapan APD.";
+        countBadge.className = "px-3 py-1 rounded-md text-xs font-mono font-bold bg-rose-500 text-white";
+        countBadge.textContent = "TANPA APD";
+      } else {
+        banner.className = "p-4 rounded-xl border bg-slate-800 border-slate-700 text-slate-300 flex items-center justify-between";
+        icon.className = "w-9 h-9 rounded-lg bg-slate-700 text-slate-400 flex items-center justify-center font-bold";
+        icon.textContent = "i";
+        title.textContent = "Tidak Ada Objek Terdeteksi";
+        desc.textContent = "Coba turunkan slider confidence.";
+        countBadge.className = "px-3 py-1 rounded-md text-xs font-mono font-bold bg-slate-700 text-slate-300";
+        countBadge.textContent = "0 DETEKSI";
+      }
+
+      document.getElementById('results-table-card').classList.remove('hidden');
+    }
+
+
+    // =========================================================================
+    // FITUR 3: ANALISIS VIDEO (Upload video -> /predict/video -> putar hasil MP4)
+    // =========================================================================
+    let selectedVideoFile = null;
+    let videoBlobUrl = null;
+
+    const videoInput = document.getElementById('video-input');
+    const videoDropzone = document.getElementById('video-dropzone');
+    const videoFileInfo = document.getElementById('video-file-info');
+    const videoFileName = document.getElementById('video-file-name');
+    const videoFileSize = document.getElementById('video-file-size');
+    const btnProcessVideo = document.getElementById('btn-process-video');
+    const videoPlaceholder = document.getElementById('video-placeholder');
+    const videoLoading = document.getElementById('video-loading');
+    const processedVideoEl = document.getElementById('processed-video');
+    const videoDownloadContainer = document.getElementById('video-download-container');
+    const btnVideoDownload = document.getElementById('btn-video-download');
+
+    ['dragenter', 'dragover'].forEach(name => {
+      videoDropzone.addEventListener(name, (e) => { e.preventDefault(); videoDropzone.classList.add('dropzone-active'); }, false);
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      videoDropzone.addEventListener(name, (e) => { e.preventDefault(); videoDropzone.classList.remove('dropzone-active'); }, false);
+    });
+    videoDropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length > 0) handleVideoFile(e.dataTransfer.files[0]);
+    });
+    videoInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) handleVideoFile(e.target.files[0]);
+    });
+
+    function handleVideoFile(file) {
+      if (!file.type.startsWith('video/') && !file.name.match(/\.(mp4|avi|mov|webm|mkv)$/i)) {
+        alert("File harus berupa rekaman video (MP4, AVI, MOV, WEBM)!");
+        return;
+      }
+      selectedVideoFile = file;
+      videoFileName.textContent = file.name;
+      videoFileSize.textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+      videoFileInfo.classList.remove('hidden');
+      btnProcessVideo.disabled = false;
+    }
+
+    async function runVideoProcessing() {
+      if (!selectedVideoFile) return;
+
+      videoLoading.classList.remove('hidden');
+      btnProcessVideo.disabled = true;
+      document.getElementById('btn-video-text').textContent = "Memproses Video...";
+
+      const formData = new FormData();
+      formData.append('file', selectedVideoFile);
+
+      try {
+        const res = await fetch('/predict/video?confidence=0.35&max_frames=300', {
+          method: 'POST',
+          body: formData
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || 'Gagal memproses video');
+        }
+
+        const videoBlob = await res.blob();
+        if (videoBlobUrl) URL.revokeObjectURL(videoBlobUrl);
+        videoBlobUrl = URL.createObjectURL(videoBlob);
+
+        videoPlaceholder.classList.add('hidden');
+        processedVideoEl.src = videoBlobUrl;
+        processedVideoEl.classList.remove('hidden');
+        processedVideoEl.load();
+
+        btnVideoDownload.href = videoBlobUrl;
+        videoDownloadContainer.classList.remove('hidden');
+
+      } catch (err) {
+        alert("Gagal memproses video: " + err.message);
+      } finally {
+        videoLoading.classList.add('hidden');
+        btnProcessVideo.disabled = false;
+        document.getElementById('btn-video-text').textContent = "Proses Rekaman Video";
+      }
+    }
+  </script>
+</body>
+</html>
